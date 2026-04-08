@@ -1,0 +1,152 @@
+import { LitElement, html, css } from 'lit';
+import { fetchAll, create, update, remove } from '../services/template-api-service.js';
+import './mpn-template-list.js';
+import './mpn-template-detail.js';
+
+class MpnAppRoot extends LitElement {
+  static properties = {
+    _templates: { state: true },
+    _selectedId: { state: true },
+    _loading: { state: true },
+  };
+
+  static styles = css`
+    :host {
+      display: block;
+      height: 100vh;
+
+      --mpn-color-primary: #1a73e8;
+      --mpn-color-danger: #d93025;
+      --mpn-border-color: #dadce0;
+      --mpn-selected-bg: #e8f0fe;
+      --mpn-hover-bg: #f8f9fa;
+      --mpn-spacing-sm: 0.5rem;
+      --mpn-spacing-md: 1rem;
+      --mpn-spacing-lg: 1.5rem;
+      --mpn-radius: 4px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      height: 100%;
+    }
+
+    .layout__list {
+      border-right: 1px solid var(--mpn-border-color);
+      overflow-y: auto;
+    }
+
+    .layout__detail {
+      padding: var(--mpn-spacing-lg);
+      overflow-y: auto;
+    }
+
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: #5f6368;
+    }
+
+    .empty-state {
+      color: #5f6368;
+      margin-top: 4rem;
+      text-align: center;
+    }
+  `;
+
+  constructor() {
+    super();
+    this._templates = [];
+    this._selectedId = null;
+    this._loading = true;
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    this.addEventListener('mpn-template-select', this._onSelect);
+    this.addEventListener('mpn-template-new', this._onNew);
+    this.addEventListener('mpn-template-saved', this._onSaved);
+    this.addEventListener('mpn-template-delete', this._onDelete);
+    this._loadTemplates();
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this.removeEventListener('mpn-template-select', this._onSelect);
+    this.removeEventListener('mpn-template-new', this._onNew);
+    this.removeEventListener('mpn-template-saved', this._onSaved);
+    this.removeEventListener('mpn-template-delete', this._onDelete);
+  }
+
+  async _loadTemplates() {
+    this._loading = true;
+    const templates = await fetchAll();
+    this._templates = templates;
+    if (templates.length > 0) {
+      this._selectedId = templates[0].id;
+    }
+    this._loading = false;
+  }
+
+  _onSelect = (e) => {
+    this._selectedId = e.detail.templateId;
+  };
+
+  _onNew = async () => {
+    const template = await create({
+      name: 'Nowy szablon',
+      subject: 'Nowy szablon',
+      body: '',
+      recipients: [],
+      rules: [],
+    });
+    this._templates = [...this._templates, template];
+    this._selectedId = template.id;
+  };
+
+  _onSaved = async (e) => {
+    const draft = e.detail.template;
+    const saved = await update(draft.id, draft);
+    this._templates = this._templates.map(t => t.id === saved.id ? saved : t);
+  };
+
+  _onDelete = async (e) => {
+    const id = e.detail.templateId;
+    await remove(id);
+    const remaining = this._templates.filter(t => t.id !== id);
+    this._templates = remaining;
+    this._selectedId = remaining.length > 0 ? remaining[0].id : null;
+  };
+
+  get _selectedTemplate() {
+    return this._templates.find(t => t.id === this._selectedId) ?? null;
+  }
+
+  render() {
+    if (this._loading) {
+      return html`<div class="loading">Ładowanie…</div>`;
+    }
+
+    return html`
+      <div class="layout">
+        <aside class="layout__list">
+          <mpn-template-list
+            .templates=${this._templates}
+            .selectedId=${this._selectedId}
+          ></mpn-template-list>
+        </aside>
+        <main class="layout__detail">
+          ${this._selectedTemplate
+            ? html`<mpn-template-detail .template=${this._selectedTemplate}></mpn-template-detail>`
+            : html`<p class="empty-state">Wybierz szablon lub dodaj nowy.</p>`
+          }
+        </main>
+      </div>
+    `;
+  }
+}
+
+customElements.define('mpn-app-root', MpnAppRoot);
