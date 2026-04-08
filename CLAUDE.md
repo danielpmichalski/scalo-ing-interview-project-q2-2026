@@ -29,10 +29,10 @@ metal-price-notifier/
 │   │           └── application.yml
 │   ├── pom.xml
 │   └── Dockerfile
-├── frontend/                 # Lit v3 + Vite
+├── frontend/                 # Lit v3 + Vite + JavaScript
 │   ├── src/
-│   │   ├── components/       # Web Components (Lit v3)
-│   │   ├── services/         # API client (fetch wrapper)
+│   │   ├── components/       # Web Components (Lit v3, pliki *.js)
+│   │   ├── services/         # API client (fetch wrapper, pliki *.js)
 │   │   └── index.html
 │   ├── package.json
 │   ├── vite.config.js
@@ -50,17 +50,26 @@ metal-price-notifier/
 
 ### 3.1 Technologie
 
-| Technologia                  | Wersja / uwagi        |
-|------------------------------|-----------------------|
-| Java                         | 21 (LTS)              |
-| Spring Boot                  | 3.x                   |
-| Spring Data JPA              | persistence           |
-| H2 (dev) / PostgreSQL (prod) | baza danych           |
-| Lombok                       | boilerplate reduction |
-| MapStruct                    | mapowanie DTO ↔ encje |
-| Maven                        | build tool            |
+| Technologia                  | Wersja / uwagi                                      |
+|------------------------------|-----------------------------------------------------|
+| Java                         | 21 (LTS)                                            |
+| Spring Boot                  | 3.x                                                 |
+| Spring Data for Azure Cosmos DB | persistence (`azure-spring-data-cosmos`)         |
+| Azure Cosmos DB (NoSQL API)  | baza danych — trwały storage (wymóg z README)       |
+| H2 (dev/lokalne testy)       | opcjonalnie, tylko in-memory na potrzeby unit testów |
+| Lombok                       | boilerplate reduction                               |
+| MapStruct                    | mapowanie DTO ↔ encje                               |
+| Maven                        | build tool                                          |
 
-### 3.2 Model domenowy
+### 3.2 Cosmos DB — uwagi
+
+- Używamy **Azure Cosmos DB for NoSQL** (dawniej Core API) z SDK `azure-spring-data-cosmos`.
+- `NotificationTemplate` to główny dokument (container `templates`). `Recipient` i `Rule` są zagnieżdżone jako listy wewnątrz dokumentu — brak osobnych containerów.
+- Partition key: `/id`.
+- Connection string pochodzi ze zmiennej środowiskowej `AZURE_COSMOS_URI` + `AZURE_COSMOS_KEY` + `AZURE_COSMOS_DATABASE`.
+- Lokalnie można używać emulatora Cosmos DB (Docker) lub konta Azure.
+
+### 3.3 Model domenowy
 
 ```
 NotificationTemplate
@@ -135,10 +144,14 @@ Ewaluacja reguł (`RuleEvaluator`):
 
 Wysyłka e-mail jest celowo **zamockowana** — brak zależności `spring-boot-starter-mail`, brak konfiguracji SMTP.
 
-Interfejs `MailService` ma jedną metodę `send(NotificationTemplate template, PriceSignal signal)`. Jedyna implementacja — `LoggingMailService` — jedynie loguje zdarzenie przez SLF4J na poziomie `INFO`:
+Interfejs `MailService` ma jedną metodę `send(NotificationTemplate template, PriceSignal signal)`. Jedyna implementacja — `LoggingMailService` — jedynie loguje zdarzenie przez SLF4J na poziomie `INFO`.
+
+Format logu (jeden wpis na odbiorcę, zgodnie z README):
 
 ```
-Sending notification | template="<name>" | to=<email1>,<email2> | subject="<subject>" | itemType=<gold|silver|platinum> | price=<price>
+Odbiorca: <email>
+Tytuł: <subject>
+Treść: <body>
 ```
 
 Podstawianie zmiennych szablonu (`{{itemType}}`, `{{price}}`) w `subject` i `body` odbywa się w `LoggingMailService` przed zalogowaniem — gotowe do podpięcia prawdziwego transportu w przyszłości.
@@ -159,7 +172,7 @@ Podstawianie zmiennych szablonu (`{{itemType}}`, `{{price}}`) w `subject` i `bod
 |---------------------------|----------------------------------------------------------------------------------------------------------|
 | Lit                       | v3 (`lit@3`)                                                                                             |
 | Vite                      | bundler + dev server                                                                                     |
-| TypeScript                | tak                                                                                                      |
+| JavaScript                | **bez TypeScript** — wymóg z README                                                                      |
 | Lion Web Components (ING) | bazowe UI components (`@lion/form-core`, `@lion/input`, `@lion/select`, `@lion/button`, `@lion/listbox`) |
 | Vanilla Fetch             | komunikacja z backendem (brak Redux/MobX — mała aplikacja)                                               |
 
@@ -209,31 +222,31 @@ Zmiana operatora powoduje reaktywną zmianę pola operandu (właściwość reakt
 
 ### 5.1 Usługi Azure (darmowe tier)
 
-| Usługa                        | Wariant                  | Cel                                                                                                                          |
-|-------------------------------|--------------------------|------------------------------------------------------------------------------------------------------------------------------|
-| Azure App Service             | **F1 Free**              | hosting backendu (Spring Boot JAR)                                                                                           |
-| Azure Static Web Apps         | **Free**                 | hosting frontendu (pliki statyczne Vite build)                                                                               |
-| Azure Database for PostgreSQL | ❌ nie ma free tier       | → używamy **H2 in-memory** na F1 LUB SQLite przez JDBC LUB zewnętrzny darmowy PostgreSQL (np. Neon.tech, Supabase free tier) |
-| Azure Repos                   | Free (do 5 użytkowników) | repozytorium kodu                                                                                                            |
-| Azure Pipelines               | Free (1800 min/miesiąc)  | CI/CD                                                                                                                        |
+| Usługa                        | Wariant                  | Cel                                                      |
+|-------------------------------|--------------------------|----------------------------------------------------------|
+| Azure App Service             | **F1 Free**              | hosting backendu (Spring Boot JAR)                       |
+| Azure Static Web Apps         | **Free**                 | hosting frontendu (pliki statyczne Vite build)           |
+| Azure Cosmos DB               | **Free tier** (400 RU/s, 25 GB) | trwały storage — spełnia wymóg trwałości z README |
+| Azure Repos                   | Free (do 5 użytkowników) | repozytorium kodu                                        |
+| Azure Pipelines               | Free (1800 min/miesiąc)  | CI/CD                                                    |
 
-> **Uwaga:** Azure App Service F1 ma ograniczenia: brak custom domain SSL, 60 min CPU/dzień, 1 GB RAM. Dla małego projektu wystarczy. Jeśli pojawi się potrzeba bazy danych — rozważ Neon.tech (PostgreSQL serverless,
-> darmowy plan).
+> **Uwaga:** Azure App Service F1 ma ograniczenia: brak custom domain SSL, 60 min CPU/dzień, 1 GB RAM. Dla małego projektu wystarczy.
 
 ### 5.2 Strategia bazy danych
 
-**Opcja A (najprostsza):** H2 z trybem plikowym (`jdbc:h2:file:/data/notifier`) — dane przeżywają restart kontenera jeśli zamontowany jest persistent storage. Na Azure App Service F1 brak persistent storage → przy
-restarcie dane znikają. Akceptowalne dla PoC.
+> **Wymóg z README:** storage **nie może być in-memory** — dane muszą być trwałe (przeżywać restart aplikacji).
 
-**Opcja B (zalecana dla produkcji):** PostgreSQL na Neon.tech (darmowy plan 0.5 GB) — connection string przez zmienną środowiskową `DATABASE_URL`.
+Używamy **Azure Cosmos DB** (NoSQL API). Free tier konta Cosmos DB: 400 RU/s + 25 GB — wystarczy na ten projekt.
+
+Lokalne testy deweloperskie: emulator Cosmos DB przez Docker (`mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator`).
 
 ### 5.3 Zmienne środowiskowe (App Service → Configuration → App Settings)
 
 ```
-SPRING_DATASOURCE_URL
-SPRING_DATASOURCE_USERNAME
-SPRING_DATASOURCE_PASSWORD
-FRONTEND_URL          (URL Static Web App dla CORS)
+AZURE_COSMOS_URI           (https://<account>.documents.azure.com:443/)
+AZURE_COSMOS_KEY           (primary key konta Cosmos DB)
+AZURE_COSMOS_DATABASE      (nazwa bazy, np. notifier)
+FRONTEND_URL               (URL Static Web App dla CORS)
 ```
 
 ---
@@ -322,7 +335,7 @@ Frontend jest serwowany jako pliki statyczne przez Azure Static Web Apps — nie
 ### Frontend
 
 - Nazwy tagów: kebab-case z prefiksem `mpn-` (metal-price-notifier), np. `<mpn-template-list>`
-- Każdy komponent w osobnym pliku `*.ts` w `src/components/`
+- Każdy komponent w osobnym pliku `*.js` w `src/components/`
 - Serwisy API w `src/services/`
 - Styl: CSS custom properties (zmienne), brak zewnętrznego CSS framework — Lion zapewnia bazę
 - Eventy między komponentami: CustomEvent z `bubbles: true, composed: true`
@@ -369,4 +382,5 @@ npm run preview                             # podgląd buildu produkcyjnego
 - Azure App Service Free Tier limity: https://azure.microsoft.com/pricing/details/app-service/
 - Azure Static Web Apps: https://azure.microsoft.com/products/app-service/static
 - Azure Pipelines YAML schema: https://learn.microsoft.com/azure/devops/pipelines/yaml-schema
-- Neon.tech (darmowy PostgreSQL): https://neon.tech
+- Azure Cosmos DB emulator (Docker): https://learn.microsoft.com/azure/cosmos-db/local-emulator
+- Spring Data for Azure Cosmos DB: https://learn.microsoft.com/azure/cosmos-db/nosql/sdk-java-spring-data-v3
