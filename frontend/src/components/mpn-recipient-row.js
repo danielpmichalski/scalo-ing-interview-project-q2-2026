@@ -1,4 +1,5 @@
 import { LitElement, html, css } from 'lit';
+import { IsEmail } from '@lion/ui/form-core.js';
 import '@lion/ui/define/lion-input.js';
 
 class MpnRecipientRow extends LitElement {
@@ -61,7 +62,9 @@ class MpnRecipientRow extends LitElement {
       <div class="row">
         <lion-input
           type="email"
+          label="E-mail"
           .modelValue=${this.recipient?.email ?? ''}
+          .validators=${[new IsEmail()]}
           @model-value-changed=${this._onChange}
         ></lion-input>
         <button type="button" class="remove-btn" @click=${this._onRemove}>Usuń</button>

@@ -1,7 +1,12 @@
 import { LitElement, html, css } from 'lit';
+import { getLocalizeManager } from '@lion/ui/localize-no-side-effects.js';
+import { loadDefaultFeedbackMessages } from '@lion/ui/validate-messages.js';
 import { fetchAll, create, update, remove } from '../services/template-api-service.js';
 import './mpn-template-list.js';
 import './mpn-template-detail.js';
+
+getLocalizeManager().locale = 'pl-PL';
+loadDefaultFeedbackMessages();
 
 class MpnAppRoot extends LitElement {
   static properties = {
