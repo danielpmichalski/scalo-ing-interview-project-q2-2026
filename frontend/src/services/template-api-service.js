@@ -1,4 +1,5 @@
-const BASE = '/api/templates';
+const API_BASE = import.meta.env.VITE_API_BASE_URL ?? '';
+const BASE = `${API_BASE}/api/templates`;
 
 async function request(path, options = {}) {
   const response = await fetch(path, {
@@ -33,7 +34,7 @@ export function remove(id) {
 }
 
 export function sendPriceSignal(itemType, price) {
-  return request('/api/new-price', {
+  return request(`${API_BASE}/api/new-price`, {
     method: 'POST',
     body: JSON.stringify({ itemType, price }),
   });
