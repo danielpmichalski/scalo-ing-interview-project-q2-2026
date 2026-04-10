@@ -305,7 +305,7 @@ Service connection w Azure DevOps: `AzureRM` → subscription → resource group
 # Frontend
 cd frontend
 yarn install
-yarn dev                                    # dev server (port 6173)
+yarn dev                                    # dev server (port 5173)
 yarn build                                  # produkcyjny build do dist/
 yarn preview                                # podgląd buildu produkcyjnego
 ```

@@ -11,4 +11,4 @@ server:
   port: 8080
 
 app:
-  frontend-url: ${FRONTEND_URL:http://localhost:6173}
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
