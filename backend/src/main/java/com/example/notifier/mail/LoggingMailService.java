@@ -15,7 +15,7 @@ public class LoggingMailService implements MailService {
         String body = interpolate(template.getBody(), signal);
 
         template.getRecipients().forEach(recipient ->
-            log.info("Odbiorca: {}\nTytuł: {}\nTreść: {}", recipient.getEmail(), subject, body)
+            log.info("\nOdbiorca: {}\nTytuł: {}\nTreść: {}\n", recipient.getEmail(), subject, body)
         );
     }
 
