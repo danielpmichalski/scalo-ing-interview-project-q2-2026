@@ -2,10 +2,8 @@ const API_BASE = import.meta.env.VITE_API_BASE_URL ?? '';
 const BASE = `${API_BASE}/api/templates`;
 
 async function request(path, options = {}) {
-  const response = await fetch(path, {
-    headers: { 'Content-Type': 'application/json' },
-    ...options,
-  });
+  const headers = options.body ? { 'Content-Type': 'application/json' } : {};
+  const response = await fetch(path, { headers, ...options });
   if (!response.ok) {
     throw new Error(`API error ${response.status}: ${await response.text()}`);
   }

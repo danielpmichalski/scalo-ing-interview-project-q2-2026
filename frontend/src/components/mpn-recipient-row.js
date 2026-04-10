@@ -39,6 +39,8 @@ class MpnRecipientRow extends LitElement {
     }
   `;
 
+  _validators = [new IsEmail()];
+
   constructor() {
     super();
     this.recipient = null;
@@ -65,7 +67,7 @@ class MpnRecipientRow extends LitElement {
           type="email"
           label="E-mail"
           .modelValue=${this.recipient?.email ?? ''}
-          .validators=${[new IsEmail()]}
+          .validators=${this._validators}
           @model-value-changed=${this._onChange}
         ></lion-input>
         <button type="button" class="remove-btn" @click=${this._onRemove}>Usuń</button>

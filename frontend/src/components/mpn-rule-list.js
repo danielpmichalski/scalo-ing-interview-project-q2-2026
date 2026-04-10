@@ -61,7 +61,7 @@ class MpnRuleList extends LitElement {
   render() {
     return html`
       ${this.rules.length === 0
-        ? html`<p class="empty">Brak reguł — powiadomienie będzie wysyłane zawsze.</p>`
+        ? html`<p class="empty">Dodaj co najmniej 2 reguły (jedną „Item is" i jedną „Price is …").</p>`
         : this.rules.map((r, i) => html`
             <mpn-rule-row
               .rule=${r}

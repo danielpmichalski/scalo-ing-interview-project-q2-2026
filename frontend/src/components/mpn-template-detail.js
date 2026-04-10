@@ -134,7 +134,7 @@ class MpnTemplateDetail extends LitElement {
     } else if (this._draft.recipients.some(r => r._emailValid === false || !r.email?.trim())) {
       errors.push('Każdy odbiorca musi mieć poprawny adres e-mail.');
     }
-    if (this._draft.rules?.length > 1) {
+    if (this._draft.rules?.length >= 2) {
       const itemTypeCount = this._draft.rules.filter(r => ITEM_OPERATORS.has(r.operator)).length;
       if (itemTypeCount !== 1) {
         errors.push(`Szablon musi mieć dokładnie jedną regułę typu "Item is ...", znaleziono: ${itemTypeCount}.`);
@@ -157,8 +157,12 @@ class MpnTemplateDetail extends LitElement {
       return;
     }
     this._errors = [];
+    const cleanDraft = {
+      ...this._draft,
+      recipients: this._draft.recipients.map(({ _emailValid, ...r }) => r),
+    };
     this.dispatchEvent(new CustomEvent('mpn-template-saved', {
-      detail: {template: {...this._draft}},
+      detail: {template: cleanDraft},
       bubbles: true,
       composed: true,
     }));

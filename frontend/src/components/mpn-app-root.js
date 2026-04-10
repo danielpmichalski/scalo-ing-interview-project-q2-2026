@@ -15,6 +15,7 @@ class MpnAppRoot extends LitElement {
     _selectedId: { state: true },
     _loading: { state: true },
     _newDraft: { state: true },
+    _error: { state: true },
   };
 
   static styles = css`
@@ -54,12 +55,17 @@ class MpnAppRoot extends LitElement {
       overflow-y: auto;
     }
 
-    .loading {
+    .loading,
+    .load-error {
       display: flex;
       align-items: center;
       justify-content: center;
       height: 100%;
       color: #5f6368;
+    }
+
+    .load-error {
+      color: var(--mpn-color-danger);
     }
 
     .empty-state {
@@ -75,6 +81,7 @@ class MpnAppRoot extends LitElement {
     this._selectedId = null;
     this._loading = true;
     this._newDraft = null;
+    this._error = null;
   }
 
   connectedCallback() {
@@ -96,12 +103,18 @@ class MpnAppRoot extends LitElement {
 
   async _loadTemplates() {
     this._loading = true;
-    const templates = await fetchAll();
-    this._templates = templates;
-    if (templates.length > 0) {
-      this._selectedId = templates[0].id;
+    this._error = null;
+    try {
+      const templates = await fetchAll();
+      this._templates = templates;
+      if (templates.length > 0) {
+        this._selectedId = templates[0].id;
+      }
+    } catch (e) {
+      this._error = e.message;
+    } finally {
+      this._loading = false;
     }
-    this._loading = false;
   }
 
   _onSelect = (e) => {
@@ -124,14 +137,18 @@ class MpnAppRoot extends LitElement {
 
   _onSaved = async (e) => {
     const draft = e.detail.template;
-    if (draft.id === null) {
-      const saved = await create(draft);
-      this._templates = [...this._templates, saved];
-      this._selectedId = saved.id;
-      this._newDraft = null;
-    } else {
-      const saved = await update(draft.id, draft);
-      this._templates = this._templates.map(t => t.id === saved.id ? saved : t);
+    try {
+      if (draft.id === null) {
+        const saved = await create(draft);
+        this._templates = [...this._templates, saved];
+        this._selectedId = saved.id;
+        this._newDraft = null;
+      } else {
+        const saved = await update(draft.id, draft);
+        this._templates = this._templates.map(t => t.id === saved.id ? saved : t);
+      }
+    } catch (e) {
+      alert(`Błąd zapisu: ${e.message}`);
     }
   };
 
@@ -141,10 +158,14 @@ class MpnAppRoot extends LitElement {
       this._newDraft = null;
       return;
     }
-    await remove(id);
-    const remaining = this._templates.filter(t => t.id !== id);
-    this._templates = remaining;
-    this._selectedId = remaining.length > 0 ? remaining[0].id : null;
+    try {
+      await remove(id);
+      const remaining = this._templates.filter(t => t.id !== id);
+      this._templates = remaining;
+      this._selectedId = remaining.length > 0 ? remaining[0].id : null;
+    } catch (e) {
+      alert(`Błąd usuwania: ${e.message}`);
+    }
   };
 
   get _selectedTemplate() {
@@ -161,6 +182,9 @@ class MpnAppRoot extends LitElement {
   render() {
     if (this._loading) {
       return html`<div class="loading">Ładowanie…</div>`;
+    }
+    if (this._error) {
+      return html`<div class="load-error">Błąd ładowania: ${this._error}</div>`;
     }
 
     return html`
