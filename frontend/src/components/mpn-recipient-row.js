@@ -45,8 +45,9 @@ class MpnRecipientRow extends LitElement {
   }
 
   _onChange(e) {
+    const emailValid = !e.target.hasFeedbackFor?.includes('error') && !!e.target.modelValue?.trim();
     this.dispatchEvent(new CustomEvent('mpn-recipient-changed', {
-      detail: { recipient: { ...this.recipient, email: e.target.modelValue } },
+      detail: { recipient: { ...this.recipient, email: e.target.modelValue, _emailValid: emailValid } },
       bubbles: false,
     }));
   }

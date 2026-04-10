@@ -122,7 +122,11 @@ class MpnTemplateDetail extends LitElement {
     const errors = [];
     if (!this._draft.name?.trim()) errors.push('Szablon musi mieć tytuł.');
     if (!this._draft.body?.trim()) errors.push('Szablon musi mieć treść wiadomości.');
-    if (!this._draft.recipients?.length) errors.push('Szablon musi mieć co najmniej jednego odbiorcę.');
+    if (!this._draft.recipients?.length) {
+      errors.push('Szablon musi mieć co najmniej jednego odbiorcę.');
+    } else if (this._draft.recipients.some(r => r._emailValid === false || !r.email?.trim())) {
+      errors.push('Każdy odbiorca musi mieć poprawny adres e-mail.');
+    }
     if (this._draft.recipients.some(r => r.email?.trim() === '')) errors.push('Każdy odbiorca musi mieć wpisaną wartość.');
     if (!this._draft.rules?.length) errors.push('Szablon musi mieć co najmniej jedną regułę.');
     return errors;
