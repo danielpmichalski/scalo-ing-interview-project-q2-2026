@@ -1,0 +1,14 @@
+spring:
+  cloud:
+    azure:
+      cosmos:
+        endpoint: ${AZURE_COSMOS_URI}
+        key: ${AZURE_COSMOS_KEY}
+        database: ${AZURE_COSMOS_DATABASE}
+        populate-query-metrics: false
+
+server:
+  port: 8080
+
+app:
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}

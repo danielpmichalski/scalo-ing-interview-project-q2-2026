@@ -1,0 +1,4 @@
+rootProject.name = 'metal-price-notifier'
+
+include ':backend'
+include ':frontend'

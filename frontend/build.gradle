@@ -1,0 +1,29 @@
+plugins {
+    id 'base'
+    id 'com.github.node-gradle.node' version '7.1.0'
+}
+
+node {
+    // Use node/yarn already installed on the system (no auto-download)
+    download = false
+    nodeProjectDir = file('.')
+}
+
+tasks.register('yarnInstall', com.github.gradle.node.yarn.task.YarnTask) {
+    args = ['install', '--frozen-lockfile']
+    inputs.file('package.json')
+    inputs.file('yarn.lock')
+    outputs.dir('node_modules')
+}
+
+tasks.register('yarnBuild', com.github.gradle.node.yarn.task.YarnTask) {
+    dependsOn yarnInstall
+    args = ['build']
+    inputs.dir('src')
+    inputs.files('package.json', 'vite.config.js')
+    outputs.dir('dist')
+}
+
+tasks.named('assemble') {
+    dependsOn yarnBuild
+}
