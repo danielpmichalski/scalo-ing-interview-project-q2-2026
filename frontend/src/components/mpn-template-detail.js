@@ -144,7 +144,7 @@ class MpnTemplateDetail extends LitElement {
         errors.push(`Szablon musi mieć przynajmniej jedną regułę typu "Price is ...", znaleziono: ${priceTypeCount}.`);
       }
     } else {
-      errors.push('Szablon musi mieć co najmniej 2 reguły (jedną "Item is" i jedną "Price is ...".');
+      errors.push('Szablon musi mieć co najmniej 2 reguły (jedną "Item is" i jedną "Price is ...").');
     }
     return errors;
   }
