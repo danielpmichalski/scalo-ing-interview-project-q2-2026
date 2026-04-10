@@ -1,3 +1,41 @@
+## Uruchomienie
+
+### 1. Cosmos DB Emulator
+
+Uruchom emulator (Docker) i skonfiguruj SSL truststore:
+
+```bash
+./dev-cosmos.sh
+```
+
+Skrypt wypisze gotową komendę do uruchomienia backendu ze zmiennymi środowiskowymi.
+
+### 2. Backend (Spring Boot, port 8080)
+
+Wymagania: Java 21, Docker (emulator Cosmos DB).
+
+```bash
+AZURE_COSMOS_URI='https://localhost:8081/' \
+AZURE_COSMOS_KEY='C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw==' \
+AZURE_COSMOS_DATABASE='notifier' \
+./gradlew :backend:bootRun
+```
+
+### 3. Frontend (Vite + Lit, port 5173)
+
+```bash
+cd frontend
+yarn install
+yarn dev
+```
+
+Aplikacja frontendowa dostępna pod `http://localhost:5173`.  
+Backend API dostępne pod `http://localhost:8080`.
+
+---
+
+## Wymagania
+
 Napisz aplikację pozwalającą na definiowanie treści, odbiorców oraz reguł wysyłki komunikatów
 mailowych w zależności od wartości przesyłanego do aplikacji "sygnału", informującego o nowej
 cenie metalu szlachetnego.
