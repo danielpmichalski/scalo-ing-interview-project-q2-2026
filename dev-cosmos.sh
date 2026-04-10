@@ -10,10 +10,13 @@ TRUSTSTORE_PASS="changeit"
 
 echo "==> Cosmos DB Emulator"
 
-# If already running, just print the env block and exit
+# If already running, stop and remove it so we can recreate with correct settings
 if docker ps --format '{{.Names}}' | grep -q "^${CONTAINER_NAME}$"; then
-    echo "    Container '${CONTAINER_NAME}' is already running."
-else
+    echo "    Stopping existing container '${CONTAINER_NAME}'..."
+    docker rm -f "${CONTAINER_NAME}" > /dev/null
+fi
+
+if true; then
     # Remove a stopped container with the same name if it exists
     if docker ps -a --format '{{.Names}}' | grep -q "^${CONTAINER_NAME}$"; then
         echo "    Removing stopped container '${CONTAINER_NAME}'..."
@@ -24,6 +27,7 @@ else
     docker run -d \
         --name "${CONTAINER_NAME}" \
         --platform linux/amd64 \
+        -e AZURE_COSMOS_EMULATOR_IP_ADDRESS_OVERRIDE=127.0.0.1 \
         -p 8081:8081 \
         -p 10251-10254:10251-10254 \
         mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator > /dev/null
@@ -40,7 +44,9 @@ fi
 echo "    Setting up emulator SSL certificate..."
 
 EMULATOR_PEM="/tmp/cosmos-emulator.pem"
-curl -sk "${EMULATOR_URI}_explorer/emulator.pem" -o "${EMULATOR_PEM}"
+echo Q | openssl s_client -connect localhost:8081 2>/dev/null \
+    | sed -n '/-----BEGIN CERTIFICATE-----/,/-----END CERTIFICATE-----/p' \
+    > "${EMULATOR_PEM}"
 
 # Locate the JVM's default cacerts using the java.home property
 JAVA_HOME_DETECTED="$(java -XshowSettings:properties -version 2>&1 \
