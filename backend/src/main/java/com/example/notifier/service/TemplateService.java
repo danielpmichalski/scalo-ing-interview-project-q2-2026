@@ -1,5 +1,6 @@
 package com.example.notifier.service;
 
+import com.azure.cosmos.models.PartitionKey;
 import com.example.notifier.domain.NotificationTemplate;
 import com.example.notifier.repository.NotificationTemplateRepository;
 import lombok.RequiredArgsConstructor;
@@ -44,7 +45,7 @@ public class TemplateService {
     }
 
     public void delete(String id) {
-        repository.deleteById(id);
+        repository.deleteById(id, new PartitionKey(id));
     }
 
     private void assignNestedIds(NotificationTemplate template) {
