@@ -8,6 +8,7 @@ class MpnTemplateDetail extends LitElement {
   static properties = {
     template: { type: Object },
     _draft: { state: true },
+    _errors: { state: true },
   };
 
   static styles = css`
@@ -78,12 +79,28 @@ class MpnTemplateDetail extends LitElement {
     .btn-danger:hover {
       background: #fce8e6;
     }
+
+    .validation-errors {
+      margin: 0 0 var(--mpn-spacing-md);
+      padding: var(--mpn-spacing-sm) var(--mpn-spacing-md);
+      background: #fce8e6;
+      border: 1px solid var(--mpn-color-danger);
+      border-radius: var(--mpn-radius);
+      color: var(--mpn-color-danger);
+      font-size: 13px;
+      list-style: none;
+    }
+
+    .validation-errors li + li {
+      margin-top: 4px;
+    }
   `;
 
   constructor() {
     super();
     this.template = null;
     this._draft = null;
+    this._errors = [];
   }
 
   updated(changedProps) {
@@ -97,11 +114,27 @@ class MpnTemplateDetail extends LitElement {
   }
 
   _setDraft(key, value) {
+    this._errors = [];
     this._draft = { ...this._draft, [key]: value };
+  }
+
+  _validate() {
+    const errors = [];
+    if (!this._draft.name?.trim())       errors.push('Szablon musi mieć tytuł.');
+    if (!this._draft.body?.trim())       errors.push('Szablon musi mieć treść wiadomości.');
+    if (!this._draft.recipients?.length) errors.push('Szablon musi mieć co najmniej jednego odbiorcę.');
+    if (!this._draft.rules?.length)      errors.push('Szablon musi mieć co najmniej jedną regułę.');
+    return errors;
   }
 
   _onSave(e) {
     e.preventDefault();
+    const errors = this._validate();
+    if (errors.length) {
+      this._errors = errors;
+      return;
+    }
+    this._errors = [];
     this.dispatchEvent(new CustomEvent('mpn-template-saved', {
       detail: { template: { ...this._draft } },
       bubbles: true,
@@ -118,6 +151,7 @@ class MpnTemplateDetail extends LitElement {
   }
 
   _onTitleChange(e) {
+    this._errors = [];
     const value = e.target.modelValue;
     this._draft = { ...this._draft, name: value, subject: value };
   }
@@ -159,6 +193,12 @@ class MpnTemplateDetail extends LitElement {
             @mpn-rules-changed=${e => this._setDraft('rules', e.detail.rules)}
           ></mpn-rule-list>
         </div>
+
+        ${this._errors.length ? html`
+          <ul class="validation-errors">
+            ${this._errors.map(err => html`<li>${err}</li>`)}
+          </ul>
+        ` : ''}
 
         <div class="footer">
           <button type="button" class="btn btn-danger" @click=${this._onDelete}>Usuń szablon</button>
