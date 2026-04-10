@@ -22,13 +22,7 @@ public class PriceSignalController {
 
     @PostMapping("/new-price")
     public ResponseEntity<Void> newPrice(@RequestBody @Valid PriceSignalRequest request) {
-        BigDecimal price;
-        try {
-            price = new BigDecimal(request.price());
-        } catch (NumberFormatException e) {
-            return ResponseEntity.badRequest().build();
-        }
-        priceSignalService.process(new PriceSignal(request.itemType(), price));
+        priceSignalService.process(new PriceSignal(request.itemType(), new BigDecimal(request.price())));
         return ResponseEntity.ok().build();
     }
 }

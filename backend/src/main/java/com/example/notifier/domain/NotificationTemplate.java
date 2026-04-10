@@ -25,7 +25,6 @@ public class NotificationTemplate {
     private String name;
     private String subject;
     private String body;
-    private boolean active;
 
     @Builder.Default
     private List<Recipient> recipients = new ArrayList<>();

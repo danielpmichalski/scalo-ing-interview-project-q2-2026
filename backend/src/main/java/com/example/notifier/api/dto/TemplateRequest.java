@@ -10,7 +10,6 @@ public record TemplateRequest(
         @NotBlank String name,
         @NotBlank String subject,
         @NotBlank String body,
-        boolean active,
         @NotEmpty @Valid List<RecipientDto> recipients,
         @NotEmpty @Valid List<RuleDto> rules
 ) {}

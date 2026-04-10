@@ -128,7 +128,6 @@ class MpnAppRoot extends LitElement {
       name: 'Nowy szablon',
       subject: 'Nowy szablon',
       body: '',
-      active: true,
       recipients: [],
       rules: [],
     };

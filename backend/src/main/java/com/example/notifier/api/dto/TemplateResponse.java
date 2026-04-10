@@ -7,7 +7,6 @@ public record TemplateResponse(
         String name,
         String subject,
         String body,
-        boolean active,
         List<RecipientDto> recipients,
         List<RuleDto> rules
 ) {}
