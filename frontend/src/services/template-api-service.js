@@ -8,7 +8,7 @@ async function request(path, options = {}) {
   if (!response.ok) {
     throw new Error(`API error ${response.status}: ${await response.text()}`);
   }
-  if (response.status === 204) return undefined;
+  if (!response.headers.get('content-type')?.includes('application/json')) return undefined;
   return response.json();
 }
 
@@ -30,4 +30,11 @@ export function update(id, dto) {
 
 export function remove(id) {
   return request(`${BASE}/${id}`, { method: 'DELETE' });
+}
+
+export function sendPriceSignal(itemType, price) {
+  return request('/api/new-price', {
+    method: 'POST',
+    body: JSON.stringify({ itemType, price }),
+  });
 }
