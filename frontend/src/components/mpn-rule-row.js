@@ -105,7 +105,14 @@ class MpnRuleRow extends LitElement {
   }
 
   _onPriceOperandChange(e) {
-    this._emitChange({ operand: e.target.value });
+    const raw = parseFloat(e.target.value);
+    if (!isNaN(raw)) {
+      const snapped = (Math.floor(raw * 100) / 100).toFixed(2);
+      e.target.value = snapped;
+      this._emitChange({ operand: snapped });
+    } else {
+      this._emitChange({ operand: e.target.value });
+    }
   }
 
   _onRemove() {
