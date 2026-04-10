@@ -8,6 +8,7 @@ import {ITEM_OPERATORS, PRICE_OPERATORS} from "./constants.js";
 class MpnTemplateDetail extends LitElement {
   static properties = {
     template: {type: Object},
+    otherNames: {type: Array},
     _draft: {state: true},
     _errors: {state: true},
   };
@@ -100,6 +101,7 @@ class MpnTemplateDetail extends LitElement {
   constructor() {
     super();
     this.template = null;
+    this.otherNames = [];
     this._draft = null;
     this._errors = [];
   }
@@ -121,7 +123,11 @@ class MpnTemplateDetail extends LitElement {
 
   _validate() {
     const errors = [];
-    if (!this._draft.name?.trim()) errors.push('Szablon musi mieć tytuł.');
+    if (!this._draft.name?.trim()) {
+      errors.push('Szablon musi mieć tytuł.');
+    } else if (this.otherNames?.includes(this._draft.name.trim())) {
+      errors.push('Nazwa szablonu jest już zajęta.');
+    }
     if (!this._draft.body?.trim()) errors.push('Szablon musi mieć treść wiadomości.');
     if (!this._draft.recipients?.length) {
       errors.push('Szablon musi mieć co najmniej jednego odbiorcę.');

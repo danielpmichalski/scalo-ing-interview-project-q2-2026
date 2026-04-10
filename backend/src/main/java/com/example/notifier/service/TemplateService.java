@@ -32,6 +32,7 @@ public class TemplateService {
 
     public NotificationTemplate create(NotificationTemplate template) {
         validateItemTypeRules(template);
+        validateUniqueName(template);
         template.setId(UUID.randomUUID().toString());
         assignNestedIds(template);
         return repository.save(template);
@@ -41,14 +42,25 @@ public class TemplateService {
         if (!repository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Template not found: " + id);
         }
-        validateItemTypeRules(template);
         template.setId(id);
+        validateItemTypeRules(template);
+        validateUniqueName(template);
         assignNestedIds(template);
         return repository.save(template);
     }
 
     public void delete(String id) {
         repository.deleteById(id, new PartitionKey(id));
+    }
+
+    private void validateUniqueName(NotificationTemplate template) {
+        List<NotificationTemplate> existing = repository.findByName(template.getName());
+        boolean taken = existing.stream()
+                .anyMatch(t -> !t.getId().equals(template.getId()));
+        if (taken) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Template name already in use: " + template.getName());
+        }
     }
 
     private void validateItemTypeRules(NotificationTemplate template) {

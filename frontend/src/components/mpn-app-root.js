@@ -152,6 +152,12 @@ class MpnAppRoot extends LitElement {
     return this._templates.find(t => t.id === this._selectedId) ?? null;
   }
 
+  get _otherTemplateNames() {
+    return this._templates
+      .filter(t => t.id !== this._selectedId)
+      .map(t => t.name);
+  }
+
   render() {
     if (this._loading) {
       return html`<div class="loading">Ładowanie…</div>`;
@@ -170,7 +176,7 @@ class MpnAppRoot extends LitElement {
         </aside>
         <main class="layout__detail">
           ${this._selectedTemplate
-            ? html`<mpn-template-detail .template=${this._selectedTemplate}></mpn-template-detail>`
+            ? html`<mpn-template-detail .template=${this._selectedTemplate} .otherNames=${this._otherTemplateNames}></mpn-template-detail>`
             : html`<p class="empty-state">Wybierz szablon lub dodaj nowy.</p>`
           }
         </main>
