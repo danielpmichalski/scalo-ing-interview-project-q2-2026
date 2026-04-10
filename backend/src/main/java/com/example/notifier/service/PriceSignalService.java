@@ -19,7 +19,7 @@ public class PriceSignalService {
     public void process(PriceSignal signal) {
         log.info("Processing price signal: itemType={}, price={}", signal.itemType(), signal.price());
 
-        repository.findByActiveTrue().forEach(template -> {
+        repository.findAll().forEach(template -> {
             boolean allRulesMatch = template.getRules().stream()
                     .allMatch(rule -> ruleEvaluator.evaluate(rule, signal));
 

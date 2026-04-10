@@ -8,6 +8,5 @@ import java.util.List;
 
 @Repository
 public interface NotificationTemplateRepository extends CosmosRepository<NotificationTemplate, String> {
-    List<NotificationTemplate> findByActiveTrue();
     List<NotificationTemplate> findByName(String name);
 }

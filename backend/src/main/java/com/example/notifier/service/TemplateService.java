@@ -9,9 +9,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.StreamSupport;
 
 @Service
 @RequiredArgsConstructor
@@ -20,9 +20,7 @@ public class TemplateService {
     private final NotificationTemplateRepository repository;
 
     public List<NotificationTemplate> findAll() {
-        List<NotificationTemplate> result = new ArrayList<>();
-        repository.findAll().forEach(result::add);
-        return result;
+        return StreamSupport.stream(repository.findAll().spliterator(), false).toList();
     }
 
     public NotificationTemplate findById(String id) {
@@ -31,10 +29,10 @@ public class TemplateService {
     }
 
     public NotificationTemplate create(NotificationTemplate template) {
-        validateItemTypeRules(template);
-        validateUniqueName(template);
         template.setId(UUID.randomUUID().toString());
         assignNestedIds(template);
+        validateRules(template);
+        validateUniqueName(template);
         return repository.save(template);
     }
 
@@ -43,9 +41,9 @@ public class TemplateService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Template not found: " + id);
         }
         template.setId(id);
-        validateItemTypeRules(template);
-        validateUniqueName(template);
         assignNestedIds(template);
+        validateRules(template);
+        validateUniqueName(template);
         return repository.save(template);
     }
 
@@ -63,14 +61,20 @@ public class TemplateService {
         }
     }
 
-    private void validateItemTypeRules(NotificationTemplate template) {
-        if (template.getRules() == null) return;
-        long count = template.getRules().stream()
+    private void validateRules(NotificationTemplate template) {
+        long itemCount = template.getRules().stream()
                 .filter(r -> r.getOperator() == RuleOperator.ITEM_IS || r.getOperator() == RuleOperator.ITEM_IS_NOT)
                 .count();
-        if (count != 1) {
+        if (itemCount != 1) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Template must have exactly one item type rule (ITEM_IS or ITEM_IS_NOT), found: " + count);
+                    "Template must have exactly one item type rule (ITEM_IS or ITEM_IS_NOT), found: " + itemCount);
+        }
+        long priceCount = template.getRules().stream()
+                .filter(r -> r.getOperator() != RuleOperator.ITEM_IS && r.getOperator() != RuleOperator.ITEM_IS_NOT)
+                .count();
+        if (priceCount < 1) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Template must have at least one price rule, found: " + priceCount);
         }
     }
 
