@@ -4,6 +4,7 @@ import { loadDefaultFeedbackMessages } from '@lion/ui/validate-messages.js';
 import { fetchAll, create, update, remove } from '../services/template-api-service.js';
 import './mpn-template-list.js';
 import './mpn-template-detail.js';
+import './mpn-price-signal.js';
 
 getLocalizeManager().locale = 'pl-PL';
 loadDefaultFeedbackMessages();
@@ -35,7 +36,12 @@ class MpnAppRoot extends LitElement {
     .layout {
       display: grid;
       grid-template-columns: 280px 1fr;
+      grid-template-rows: auto 1fr;
       height: 100%;
+    }
+
+    .layout__header {
+      grid-column: 1 / -1;
     }
 
     .layout__list {
@@ -153,6 +159,9 @@ class MpnAppRoot extends LitElement {
 
     return html`
       <div class="layout">
+        <header class="layout__header">
+          <mpn-price-signal></mpn-price-signal>
+        </header>
         <aside class="layout__list">
           <mpn-template-list
             .templates=${this._templates}
