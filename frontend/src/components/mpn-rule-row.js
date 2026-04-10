@@ -1,17 +1,6 @@
-import { LitElement, html, css } from 'lit';
+import {css, html, LitElement} from 'lit';
 import '@lion/ui/define/lion-input.js';
-
-const ITEM_OPERATORS = new Set(['ITEM_IS', 'ITEM_IS_NOT']);
-
-const OPERATOR_LABELS = [
-  { value: 'ITEM_IS',     label: 'Item is' },
-  { value: 'ITEM_IS_NOT', label: 'Item is not' },
-  { value: 'PRICE_EQUAL', label: 'Price is equal to' },
-  { value: 'PRICE_GTE',   label: 'Price is greater than or equal to' },
-  { value: 'PRICE_GT',    label: 'Price is greater than' },
-  { value: 'PRICE_LTE',   label: 'Price is less than or equal to' },
-  { value: 'PRICE_LT',    label: 'Price is less than' },
-];
+import {ITEM_OPERATORS, OPERATOR_LABELS} from "./constants.js";
 
 class MpnRuleRow extends LitElement {
   static properties = {

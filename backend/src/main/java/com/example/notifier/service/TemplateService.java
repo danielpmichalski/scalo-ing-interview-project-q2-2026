@@ -2,6 +2,7 @@ package com.example.notifier.service;
 
 import com.azure.cosmos.models.PartitionKey;
 import com.example.notifier.domain.NotificationTemplate;
+import com.example.notifier.domain.RuleOperator;
 import com.example.notifier.repository.NotificationTemplateRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -30,6 +31,7 @@ public class TemplateService {
     }
 
     public NotificationTemplate create(NotificationTemplate template) {
+        validateItemTypeRules(template);
         template.setId(UUID.randomUUID().toString());
         assignNestedIds(template);
         return repository.save(template);
@@ -39,6 +41,7 @@ public class TemplateService {
         if (!repository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Template not found: " + id);
         }
+        validateItemTypeRules(template);
         template.setId(id);
         assignNestedIds(template);
         return repository.save(template);
@@ -46,6 +49,17 @@ public class TemplateService {
 
     public void delete(String id) {
         repository.deleteById(id, new PartitionKey(id));
+    }
+
+    private void validateItemTypeRules(NotificationTemplate template) {
+        if (template.getRules() == null) return;
+        long count = template.getRules().stream()
+                .filter(r -> r.getOperator() == RuleOperator.ITEM_IS || r.getOperator() == RuleOperator.ITEM_IS_NOT)
+                .count();
+        if (count != 1) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Template must have exactly one item type rule (ITEM_IS or ITEM_IS_NOT), found: " + count);
+        }
     }
 
     private void assignNestedIds(NotificationTemplate template) {
