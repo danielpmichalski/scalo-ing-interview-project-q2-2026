@@ -1,0 +1,88 @@
+trigger:
+  - master
+
+variables:
+  - group: metal-price-notifier-vars
+
+stages:
+  - stage: Build
+    displayName: 'Build'
+    jobs:
+      - job: BuildBackend
+        displayName: 'Build Backend JAR'
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: JavaToolInstaller@0
+            displayName: 'Use Java 21'
+            inputs:
+              versionSpec: '21'
+              jdkArchitectureOption: x64
+              jdkSourceOption: PreInstalled
+
+          - script: chmod +x gradlew && ./gradlew :backend:build -x test
+            displayName: 'Build backend with Gradle'
+
+          - task: PublishPipelineArtifact@1
+            displayName: 'Publish backend JAR'
+            inputs:
+              targetPath: 'backend/build/libs'
+              artifact: 'backend-jar'
+              publishLocation: pipeline
+
+      - job: BuildFrontend
+        displayName: 'Build Frontend'
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - script: |
+              cd frontend
+              yarn install --frozen-lockfile
+              yarn build
+            displayName: 'Build frontend with Vite'
+
+          - task: PublishPipelineArtifact@1
+            displayName: 'Publish frontend dist'
+            inputs:
+              targetPath: 'frontend/dist'
+              artifact: 'frontend-dist'
+              publishLocation: pipeline
+
+  - stage: Deploy
+    displayName: 'Deploy'
+    dependsOn: Build
+    jobs:
+      - deployment: DeployBackend
+        displayName: 'Deploy Backend to App Service'
+        environment: 'production'
+        pool:
+          vmImage: ubuntu-latest
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureWebApp@1
+                  displayName: 'Deploy JAR to App Service'
+                  inputs:
+                    azureSubscription: '$(AZURE_SERVICE_CONNECTION)'
+                    appType: webAppLinux
+                    appName: '$(BACKEND_APP_NAME)'
+                    package: '$(Pipeline.Workspace)/backend-jar/*.jar'
+                    runtimeStack: 'JAVA|21-java21'
+
+      - deployment: DeployFrontend
+        displayName: 'Deploy Frontend to Static Web Apps'
+        environment: 'production'
+        pool:
+          vmImage: ubuntu-latest
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureStaticWebApp@0
+                  displayName: 'Deploy to Azure Static Web Apps'
+                  inputs:
+                    azure_static_web_apps_api_token: '$(STATIC_WEB_APPS_TOKEN)'
+                    app_location: '$(Pipeline.Workspace)/frontend-dist'
+                    skip_app_build: true
+                    output_location: ''

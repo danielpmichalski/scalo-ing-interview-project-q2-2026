@@ -27,19 +27,14 @@ metal-price-notifier/
 │   │       │   └── config/           # konfiguracja Spring (CORS, itp.)
 │   │       └── resources/
 │   │           └── application.yml
-│   ├── pom.xml
-│   └── Dockerfile
+│   └── build.gradle
 ├── frontend/                 # Lit v3 + Vite + JavaScript
 │   ├── src/
 │   │   ├── components/       # Web Components (Lit v3, pliki *.js)
 │   │   ├── services/         # API client (fetch wrapper, pliki *.js)
 │   │   └── index.html
 │   ├── package.json
-│   ├── vite.config.js
-│   └── Dockerfile
-├── infra/                    # Azure Bicep / ARM templates
-│   ├── main.bicep
-│   └── parameters.json
+│   └── vite.config.js
 ├── azure-pipelines.yml       # CI/CD pipeline
 └── CLAUDE.md                 # ten plik
 ```
@@ -255,73 +250,16 @@ FRONTEND_URL               (URL Static Web App dla CORS)
 
 Plik `azure-pipelines.yml` w korzeniu repo. Dwa stage:
 
-### Stage 1: Build & Test
+Plik `azure-pipelines.yml` definiuje dwa stage: Build i Deploy. Szczegóły w samym pliku YAML.
 
-```
-trigger: main
-
-stages:
-  - stage: Build
-    jobs:
-      - job: BuildBackend
-        pool: ubuntu-latest
-        steps:
-          - Maven: mvn clean package -DskipTests=false
-          - PublishArtifact: backend/target/*.jar → drop/backend
-
-      - job: BuildFrontend
-        pool: ubuntu-latest
-        steps:
-          - npm ci
-          - npm run build        (vite build)
-          - PublishArtifact: frontend/dist/ → drop/frontend
-```
-
-### Stage 2: Deploy
-
-```
-  - stage: Deploy
-    dependsOn: Build
-    jobs:
-      - deployment: DeployBackend
-        environment: production
-        strategy:
-          runOnce:
-            deploy:
-              steps:
-                - AzureWebApp@1:
-                    appName: metal-notifier-api
-                    package: drop/backend/*.jar
-
-      - deployment: DeployFrontend
-        environment: production
-        strategy:
-          runOnce:
-            deploy:
-              steps:
-                - AzureStaticWebApp@0:
-                    app_location: drop/frontend
-```
+- Backend: `./gradlew :backend:build -x test` → JAR deployowany do App Service
+- Frontend: `yarn build` → pliki statyczne deployowane do Static Web Apps
 
 Service connection w Azure DevOps: `AzureRM` → subscription → resource group.
 
 ---
 
-## 7. Dockerfile (backend)
-
-```dockerfile
-FROM eclipse-temurin:21-jre-alpine
-WORKDIR /app
-COPY target/notifier-*.jar app.jar
-EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
-```
-
-Frontend jest serwowany jako pliki statyczne przez Azure Static Web Apps — nie wymaga Dockerfile.
-
----
-
-## 8. Konwencje kodu
+## 7. Konwencje kodu
 
 ### Backend
 
@@ -358,18 +296,18 @@ Frontend jest serwowany jako pliki statyczne przez Azure Static Web Apps — nie
 ## 10. Przydatne komendy
 
 ```bash
-# Backend
-cd backend
-mvn spring-boot:run                         # uruchom lokalnie (port 8080)
-mvn test                                    # testy
-mvn clean package                           # build JAR
+# Backend (Gradle)
+./dev-cosmos.sh                             # uruchom emulator Cosmos DB + wypisz komendę bootRun
+./gradlew :backend:bootRun                  # uruchom lokalnie (port 8080) — użyj komendy z dev-cosmos.sh
+./gradlew :backend:test                     # testy
+./gradlew :backend:build                    # build JAR → backend/build/libs/
 
 # Frontend
 cd frontend
-npm install
-npm run dev                                 # dev server (port 5173)
-npm run build                               # produkcyjny build do dist/
-npm run preview                             # podgląd buildu produkcyjnego
+yarn install
+yarn dev                                    # dev server (port 6173)
+yarn build                                  # produkcyjny build do dist/
+yarn preview                                # podgląd buildu produkcyjnego
 ```
 
 ---
