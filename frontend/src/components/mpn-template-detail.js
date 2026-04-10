@@ -127,7 +127,6 @@ class MpnTemplateDetail extends LitElement {
     } else if (this._draft.recipients.some(r => r._emailValid === false || !r.email?.trim())) {
       errors.push('Każdy odbiorca musi mieć poprawny adres e-mail.');
     }
-    if (this._draft.recipients.some(r => r.email?.trim() === '')) errors.push('Każdy odbiorca musi mieć wpisaną wartość.');
     if (!this._draft.rules?.length) errors.push('Szablon musi mieć co najmniej jedną regułę.');
     return errors;
   }
