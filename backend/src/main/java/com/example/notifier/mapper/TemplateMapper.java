@@ -8,6 +8,7 @@ import com.example.notifier.domain.NotificationTemplate;
 import com.example.notifier.domain.Recipient;
 import com.example.notifier.domain.Rule;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 
 import java.util.List;
 
@@ -18,6 +19,7 @@ public interface TemplateMapper {
 
     List<TemplateResponse> toResponseList(List<NotificationTemplate> templates);
 
+    @Mapping(target = "id", ignore = true)
     NotificationTemplate toEntity(TemplateRequest request);
 
     RecipientDto toRecipientDto(Recipient recipient);
