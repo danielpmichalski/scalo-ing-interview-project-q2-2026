@@ -15,18 +15,18 @@ import java.util.List;
 @Mapper(componentModel = "spring")
 public interface TemplateMapper {
 
-    TemplateResponse toResponse(NotificationTemplate template);
+  TemplateResponse toResponse(NotificationTemplate template);
 
-    List<TemplateResponse> toResponseList(List<NotificationTemplate> templates);
+  List<TemplateResponse> toResponseList(List<NotificationTemplate> templates);
 
-    @Mapping(target = "id", ignore = true)
-    NotificationTemplate toEntity(TemplateRequest request);
+  @Mapping(target = "id", ignore = true)
+  NotificationTemplate toEntity(TemplateRequest request);
 
-    RecipientDto toRecipientDto(Recipient recipient);
+  RecipientDto toRecipientDto(Recipient recipient);
 
-    Recipient toRecipient(RecipientDto dto);
+  Recipient toRecipient(RecipientDto dto);
 
-    RuleDto toRuleDto(Rule rule);
+  RuleDto toRuleDto(Rule rule);
 
-    Rule toRule(RuleDto dto);
+  Rule toRule(RuleDto dto);
 }

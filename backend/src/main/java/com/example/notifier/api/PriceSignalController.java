@@ -18,11 +18,11 @@ import java.math.BigDecimal;
 @RequiredArgsConstructor
 public class PriceSignalController {
 
-    private final PriceSignalService priceSignalService;
+  private final PriceSignalService priceSignalService;
 
-    @PostMapping("/new-price")
-    public ResponseEntity<Void> newPrice(@RequestBody @Valid PriceSignalRequest request) {
-        priceSignalService.process(new PriceSignal(request.itemType(), new BigDecimal(request.price())));
-        return ResponseEntity.ok().build();
-    }
+  @PostMapping("/new-price")
+  public ResponseEntity<Void> newPrice(@RequestBody @Valid PriceSignalRequest request) {
+    priceSignalService.process(new PriceSignal(request.itemType(), new BigDecimal(request.price())));
+    return ResponseEntity.ok().build();
+  }
 }

@@ -12,21 +12,21 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class PriceSignalService {
 
-    private final NotificationTemplateRepository repository;
-    private final RuleEvaluator ruleEvaluator;
-    private final MailService mailService;
+  private final NotificationTemplateRepository repository;
+  private final RuleEvaluator ruleEvaluator;
+  private final MailService mailService;
 
-    public void process(PriceSignal signal) {
-        log.info("Processing price signal: itemType={}, price={}", signal.itemType(), signal.price());
+  public void process(PriceSignal signal) {
+    log.info("Processing price signal: itemType={}, price={}", signal.itemType(), signal.price());
 
-        repository.findAll().forEach(template -> {
-            boolean allRulesMatch = template.getRules().stream()
-                    .allMatch(rule -> ruleEvaluator.evaluate(rule, signal));
+    repository.findAll().forEach(template -> {
+      boolean allRulesMatch = template.getRules().stream()
+        .allMatch(rule -> ruleEvaluator.evaluate(rule, signal));
 
-            if (allRulesMatch) {
-                log.info("Template '{}' matched — sending notifications", template.getName());
-                mailService.send(template, signal);
-            }
-        });
-    }
+      if (allRulesMatch) {
+        log.info("Template '{}' matched — sending notifications", template.getName());
+        mailService.send(template, signal);
+      }
+    });
+  }
 }

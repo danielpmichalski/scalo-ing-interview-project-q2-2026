@@ -18,17 +18,17 @@ import java.util.List;
 @Builder
 public class NotificationTemplate {
 
-    @Id
-    @PartitionKey
-    private String id;
+  @Id
+  @PartitionKey
+  private String id;
 
-    private String name;
-    private String subject;
-    private String body;
+  private String name;
+  private String subject;
+  private String body;
 
-    @Builder.Default
-    private List<Recipient> recipients = new ArrayList<>();
+  @Builder.Default
+  private List<Recipient> recipients = new ArrayList<>();
 
-    @Builder.Default
-    private List<Rule> rules = new ArrayList<>();
+  @Builder.Default
+  private List<Rule> rules = new ArrayList<>();
 }

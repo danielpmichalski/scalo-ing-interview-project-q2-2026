@@ -10,6 +10,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 public class Recipient {
-    private String id;
-    private String email;
+  private String id;
+  private String email;
 }

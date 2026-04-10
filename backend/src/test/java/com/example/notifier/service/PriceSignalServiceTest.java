@@ -104,12 +104,12 @@ class PriceSignalServiceTest {
 
   @Test
   void process_multipleTemplates_sendsMailOnlyForMatchingOnes() {
-    Rule matchingRule    = Rule.builder().id("r-match").operator(RuleOperator.ITEM_IS).operand("gold").build();
+    Rule matchingRule = Rule.builder().id("r-match").operator(RuleOperator.ITEM_IS).operand("gold").build();
     Rule nonMatchingRule = Rule.builder().id("r-nomatch").operator(RuleOperator.PRICE_GTE).operand("9999.00").build();
-    NotificationTemplate matching    = templateWithRules("matching",    matchingRule);
+    NotificationTemplate matching = templateWithRules("matching", matchingRule);
     NotificationTemplate notMatching = templateWithRules("notMatching", nonMatchingRule);
     when(repository.findAll()).thenReturn(List.of(matching, notMatching));
-    when(ruleEvaluator.evaluate(matchingRule,    GOLD_2000)).thenReturn(true);
+    when(ruleEvaluator.evaluate(matchingRule, GOLD_2000)).thenReturn(true);
     when(ruleEvaluator.evaluate(nonMatchingRule, GOLD_2000)).thenReturn(false);
 
     service.process(GOLD_2000);

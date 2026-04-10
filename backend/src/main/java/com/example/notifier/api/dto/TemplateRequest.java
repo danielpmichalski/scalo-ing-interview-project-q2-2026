@@ -7,9 +7,10 @@ import jakarta.validation.constraints.NotEmpty;
 import java.util.List;
 
 public record TemplateRequest(
-        @NotBlank String name,
-        @NotBlank String subject,
-        @NotBlank String body,
-        @NotEmpty @Valid List<RecipientDto> recipients,
-        @NotEmpty @Valid List<RuleDto> rules
-) {}
+  @NotBlank String name,
+  @NotBlank String subject,
+  @NotBlank String body,
+  @NotEmpty @Valid List<RecipientDto> recipients,
+  @NotEmpty @Valid List<RuleDto> rules
+) {
+}

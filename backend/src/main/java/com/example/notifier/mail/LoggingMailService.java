@@ -9,20 +9,20 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class LoggingMailService implements MailService {
 
-    @Override
-    public void send(NotificationTemplate template, PriceSignal signal) {
-        String subject = interpolate(template.getSubject(), signal);
-        String body = interpolate(template.getBody(), signal);
+  @Override
+  public void send(NotificationTemplate template, PriceSignal signal) {
+    String subject = interpolate(template.getSubject(), signal);
+    String body = interpolate(template.getBody(), signal);
 
-        template.getRecipients().forEach(recipient ->
-            log.info("\nOdbiorca: {}\nTytuł : \"{}\"\nTreść: \"{}\"", recipient.getEmail(), subject, body)
-        );
-    }
+    template.getRecipients().forEach(recipient ->
+      log.info("\nOdbiorca: {}\nTytuł : \"{}\"\nTreść: \"{}\"", recipient.getEmail(), subject, body)
+    );
+  }
 
-    private String interpolate(String text, PriceSignal signal) {
-        if (text == null) return "";
-        return text
-                .replace("{{itemType}}", signal.itemType())
-                .replace("{{price}}", signal.price().toPlainString());
-    }
+  private String interpolate(String text, PriceSignal signal) {
+    if (text == null) return "";
+    return text
+      .replace("{{itemType}}", signal.itemType())
+      .replace("{{price}}", signal.price().toPlainString());
+  }
 }

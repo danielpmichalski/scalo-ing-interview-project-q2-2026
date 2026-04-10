@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 public class Rule {
-    private String id;
-    private RuleOperator operator;
-    private String operand;
+  private String id;
+  private RuleOperator operator;
+  private String operand;
 }
