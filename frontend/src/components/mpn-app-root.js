@@ -13,6 +13,7 @@ class MpnAppRoot extends LitElement {
     _templates: { state: true },
     _selectedId: { state: true },
     _loading: { state: true },
+    _newDraft: { state: true },
   };
 
   static styles = css`
@@ -67,6 +68,7 @@ class MpnAppRoot extends LitElement {
     this._templates = [];
     this._selectedId = null;
     this._loading = true;
+    this._newDraft = null;
   }
 
   connectedCallback() {
@@ -97,29 +99,42 @@ class MpnAppRoot extends LitElement {
   }
 
   _onSelect = (e) => {
+    this._newDraft = null;
     this._selectedId = e.detail.templateId;
   };
 
-  _onNew = async () => {
-    const template = await create({
+  _onNew = () => {
+    this._newDraft = {
+      id: null,
       name: 'Nowy szablon',
       subject: 'Nowy szablon',
       body: '',
+      active: true,
       recipients: [],
       rules: [],
-    });
-    this._templates = [...this._templates, template];
-    this._selectedId = template.id;
+    };
+    this._selectedId = null;
   };
 
   _onSaved = async (e) => {
     const draft = e.detail.template;
-    const saved = await update(draft.id, draft);
-    this._templates = this._templates.map(t => t.id === saved.id ? saved : t);
+    if (draft.id === null) {
+      const saved = await create(draft);
+      this._templates = [...this._templates, saved];
+      this._selectedId = saved.id;
+      this._newDraft = null;
+    } else {
+      const saved = await update(draft.id, draft);
+      this._templates = this._templates.map(t => t.id === saved.id ? saved : t);
+    }
   };
 
   _onDelete = async (e) => {
     const id = e.detail.templateId;
+    if (id === null) {
+      this._newDraft = null;
+      return;
+    }
     await remove(id);
     const remaining = this._templates.filter(t => t.id !== id);
     this._templates = remaining;
@@ -127,6 +142,7 @@ class MpnAppRoot extends LitElement {
   };
 
   get _selectedTemplate() {
+    if (this._newDraft && this._selectedId === null) return this._newDraft;
     return this._templates.find(t => t.id === this._selectedId) ?? null;
   }
 
