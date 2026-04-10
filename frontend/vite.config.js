@@ -7,6 +7,9 @@ export default defineConfig({
     emptyOutDir: true,
   },
   server: {
-    port: 5173,
+    port: 6173,
+    proxy: {
+      '/api': 'http://localhost:8081',
+    },
   },
 });
